@@ -1,0 +1,46 @@
+# Default configuration for MSBATN
+
+# Model configuration
+model:
+  name: 'msbatn'
+  num_classes: 10
+  num_stages: 4
+  num_layers: 10
+  num_f_maps: 64
+  input_dim: 2048
+  transformer_heads: 8
+  transformer_layers: 4
+  transformer_dim: 256
+  transformer_feedforward: 1024
+  dropout: 0.5
+  use_boundary_loss: true
+
+# Training configuration
+training:
+  num_epochs: 50
+  batch_size: 8
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  tmse_weight: 0.15
+  boundary_weight: 1.0
+  num_workers: 4
+  sample_rate: 1
+
+# Dataset configuration
+dataset:
+  name: 'breakfast'
+  path: './data/breakfast'
+  train_split: './data/breakfast/splits/train.split1.bundle'
+  val_split: './data/breakfast/splits/test.split1.bundle'
+  test_split: './data/breakfast/splits/test.split1.bundle'
+
+# Paths
+paths:
+  checkpoints: './checkpoints'
+  logs: './logs'
+  outputs: './outputs'
+
+# Evaluation
+evaluation:
+  overlap_thresholds: [0.1, 0.25, 0.5]
+  background_class: 0
