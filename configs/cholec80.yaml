@@ -1,0 +1,93 @@
+# Cholec80 Configuration for MSBATN
+# Based on paper methodology
+
+model:
+  name: 'msbatn'
+  num_classes: 7  # 7 surgical phases
+  input_dim: 2048  # DINOv2-Reg or ResNet features
+  num_stages: 4  # 1 encoder + 3 decoders
+  num_layers: 10  # 10 TCN blocks per stage
+  num_f_maps: 256  # Feature dimension (paper specifies 256)
+  
+  # Transformer settings
+  num_heads: 8
+  num_encoder_layers: 4
+  dropout: 0.3  # Temporal dropout on encoder input
+  
+  # Boundary detection
+  use_boundary_loss: true
+  
+  # TCN settings
+  use_acausal_conv: true  # Acausal for encoder during training
+  use_causal_decoder: true  # Causal for decoders (no future info)
+
+training:
+  num_epochs: 120
+  batch_size: 1  # Variable-length videos
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  num_workers: 4
+  sample_rate: 1  # Temporal downsampling
+  
+  # Loss weights (paper: α=1.0, β=0.2, γ=0.5, δ=0.5)
+  loss_weights:
+    focal_alpha: 1.0  # Classification (Focal Loss)
+    dice_beta: 0.2  # Overlap (Dice Loss)
+    similarity_gamma: 0.5  # Temporal consistency (Gaussian Cosine)
+    boundary_delta: 0.5  # Boundary detection (Gaussian MSE)
+  
+  # Focal Loss parameters
+  focal_gamma: 2.0
+  
+  # Stage weights (linearly increasing for refinement)
+  stage_weights: [0.5, 0.7, 0.9, 1.0]
+  
+  # Optimizer
+  optimizer: 'adam'
+  scheduler: 'reduce_on_plateau'
+  scheduler_patience: 10
+  scheduler_factor: 0.5
+  
+  # Gradient clipping
+  clip_grad: 1.0
+  
+  # Early stopping
+  early_stopping_patience: 20
+
+dataset:
+  name: 'cholec80'
+  path: 'D:/Datasets/cholec80'
+  feature_dir: 'features'  # Subdirectory with extracted features
+  
+  # Splits
+  train_split: null  # Use default 80-20 split
+  val_split: null
+  test_split: null
+  
+  # Boundary computation
+  use_gaussian_boundaries: true  # Gaussian weighting in 5% buffer zones
+
+paths:
+  checkpoints: './checkpoints/cholec80'
+  logs: './logs/cholec80'
+  outputs: './outputs/cholec80'
+
+# Phase names for Cholec80
+classes:
+  - 'Preparation'
+  - 'CalotTriangleDissection'
+  - 'ClippingAndCutting'
+  - 'GallbladderDissection'
+  - 'GallbladderPackaging'
+  - 'CleaningAndCoagulation'
+  - 'GallbladderRetraction'
+
+# Evaluation metrics
+metrics:
+  - 'accuracy'
+  - 'f1_macro'
+  - 'f1_weighted'
+  - 'edit_distance'
+  - 'f1@10'
+  - 'f1@25'
+  - 'f1@50'
